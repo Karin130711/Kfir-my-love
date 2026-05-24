@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כפיר — לוח לימודים בר אילן 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  direction: rtl;
+  background: #f8f8f5;
+  color: #1a1a1a;
+  padding: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: 13px;
+}
+.header {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border: 1px solid #e8e8e2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+.header .sub { font-size: 11px; color: #888; }
+.countdown { background: #E24B4A; color: white; border-radius: 10px; padding: 8px 14px; text-align: center; flex-shrink: 0; }
+.countdown .num { font-size: 24px; font-weight: 700; line-height: 1; }
+.countdown .lbl { font-size: 10px; }
+.progress-bar { background: #e8e8e2; border-radius: 20px; height: 8px; margin-top: 8px; overflow: hidden; width: 100%; }
+.progress-fill { height: 8px; border-radius: 20px; background: #639922; transition: width 0.4s ease; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: #fff; border-radius: 10px; padding: 10px; text-align: center; border: 1px solid #e8e8e2; }
+.stat .num { font-size: 22px; font-weight: 600; }
+.stat .lbl { font-size: 11px; color: #888; }
+.week-title {
+  font-size: 12px; font-weight: 600; color: #888;
+  border-bottom: 1px solid #e0e0d8;
+  padding-bottom: 6px; margin: 14px 0 8px;
+}
+.day-card {
+  background: #fff;
+  border: 1px solid #e8e8e2;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  transition: opacity 0.3s;
+}
+.day-card.sim { border: 2px solid #639922; }
+.day-card.all-done { opacity: 0.5; }
+.day-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.day-name { font-size: 14px; font-weight: 600; }
+.day-tag { font-size: 10px; color: #888; margin-right: 6px; }
+.time-pill { font-size: 11px; color: #888; background: #f5f5f0; padding: 2px 8px; border-radius: 20px; }
+.task {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; margin-bottom: 6px;
+  cursor: pointer; user-select: none;
+  padding: 2px 0;
+}
+.task:last-child { margin-bottom: 0; }
+.cb {
+  width: 17px; height: 17px; border-radius: 4px;
+  border: 1.5px solid #ccc; background: #fff;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.cb.checked { background: #639922; border-color: #639922; }
+.cb.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+.task-text { flex: 1; transition: color 0.2s; line-height: 1.4; }
+.task-text.done { text-decoration: line-through; color: #bbb; }
+.task-time { font-size: 11px; color: #bbb; white-space: nowrap; }
+.badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+.b-blue   { background: #E6F1FB; color: #0C447C; }
+.b-purple { background: #EEEDFE; color: #3C3489; }
+.b-amber  { background: #FAEEDA; color: #633806; }
+.b-teal   { background: #E1F5EE; color: #085041; }
+.b-coral  { background: #FAECE7; color: #712B13; }
+.b-pink   { background: #FBEAF0; color: #72243E; }
+.b-green  { background: #EAF3DE; color: #27500A; font-weight: 600; }
+.b-gray   { background: #f0f0ea; color: #888; }
+.exam-final {
+  background: #639922; border-radius: 12px; padding: 16px;
+  text-align: center; margin-top: 8px; color: white;
+}
+.exam-final .ef-title { font-size: 18px; font-weight: 700; }
+.exam-final .ef-sub { font-size: 12px; color: #d4efb0; margin-top: 4px; }
+.tag-sim { background: #EAF3DE; color: #27500A; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="flex:1; margin-left: 12px;">
+    <h1>כפיר — בר אילן נוער מוכשר 🎯</h1>
+    <div class="progress-bar">
+      <div class="progress-fill" id="main-bar" style="width:0%"></div>
+    </div>
+    <div class="sub" id="progress-text" style="margin-top:5px;">טוען...</div>
+  </div>
+  <div class="countdown">
+    <div class="num" id="days-left">—</div>
+    <div class="lbl">ימים</div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="num" id="s-done">0</div><div class="lbl">הושלמו</div></div>
+  <div class="stat"><div class="num" id="s-left">0</div><div class="lbl">נותרו</div></div>
+  <div class="stat"><div class="num" id="s-pct">0%</div><div class="lbl">הושלם</div></div>
+</div>
+
+<div id="schedule"></div>
+
+<div class="exam-final">
+  <div class="ef-title">שבת 14/6 — המבחן! 🏆</div>
+  <div class="ef-sub">בר אילן · נוער מוכשר · כיתה ח׳</div>
+</div>
+
+<script>
+const DATA = [
+  { week: 'שבוע א׳ — גאומטריה', days: [
+    { date: 'ראשון 25/5', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'קובץ הדרכה — קריאה מהירה', d:'10 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'מרובעים — תרגול + וידאו', d:'25 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'משולשים — שטח + וידאו חלק א׳', d:'25 דק׳'},
+    ]},
+    { date: 'שני 26/5', tag: 'יום כבד', time: '45 דק׳', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'וידאו משולשים חלק ב׳', d:'15 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'שטח והיקף — רמה 1', d:'30 דק׳'},
+    ]},
+    { date: 'שלישי 27/5', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'מעגלים — תרגול + וידאו', d:'25 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'שטח והיקף — רמה 2 גירסה 1 + 2', d:'35 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'וידאו — דמיון צורות', d:'10 דק׳'},
+    ]},
+    { date: 'רביעי 28/5', tag: 'יום כבד', time: '45 דק׳', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'צורות מורכבות — תרגול', d:'25 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'זוויות במשולש — תרגול', d:'20 דק׳'},
+    ]},
+    { date: 'חמישי 29/5', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'זוויות במישור + מעורב', d:'25 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'יחס והשוואה בין צורות', d:'15 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'נפחים — תרגול + וידאו', d:'25 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'נפח ושטח פנים — גירסה 1', d:'15 דק׳'},
+    ]},
+  ]},
+  { week: 'שבוע ב׳ — לוגיקה · הספק · הסתברות', days: [
+    { date: 'ראשון 1/6', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'חלק ב׳: מרובעים + תלת-מימד + מעגלים + מעורב 1', d:'30 דק׳'},
+      { b:'b-blue', l:'גאומטריה', t:'נפח ושטח פנים — גירסה 2', d:'15 דק׳'},
+      { b:'b-amber', l:'הספק', t:'גירסה 1 — תרגול מודרך', d:'30 דק׳'},
+    ]},
+    { date: 'שני 2/6', tag: 'יום כבד', time: '45 דק׳', sim: false, tasks: [
+      { b:'b-amber', l:'הספק', t:'גירסה 2 + קובץ הדרכה + וידאו', d:'45 דק׳'},
+    ]},
+    { date: 'שלישי 3/6', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-amber', l:'הספק', t:'גירסה 3', d:'20 דק׳'},
+      { b:'b-amber', l:'הסתברות', t:'גירסה 1 — תרגול מודרך + קובץ + וידאו', d:'35 דק׳'},
+      { b:'b-amber', l:'הסתברות', t:'גירסה 2', d:'20 דק׳'},
+    ]},
+    { date: 'רביעי 4/6', tag: 'יום כבד', time: '45 דק׳', sim: false, tasks: [
+      { b:'b-amber', l:'הסתברות', t:'גירסה 3', d:'20 דק׳'},
+      { b:'b-purple', l:'לוגיקה', t:'בעיות לוגיות — גירסה 1 תרגול מודרך', d:'25 דק׳'},
+    ]},
+    { date: 'חמישי 5/6', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-purple', l:'לוגיקה', t:'בעיות לוגיות — גירסה 2', d:'20 דק׳'},
+      { b:'b-purple', l:'לוגיקה', t:'דוברי אמת/שקר — גירסה 1 + 2', d:'35 דק׳'},
+      { b:'b-purple', l:'לוגיקה', t:'סידור פריטים — גירסה 1 + 2', d:'25 דק׳'},
+    ]},
+  ]},
+  { week: 'שבוע ג׳ — השלמות · סימולציות', days: [
+    { date: 'ראשון 8/6', tag: '', time: 'כ-1.5 שעות', sim: false, tasks: [
+      { b:'b-purple', l:'לוגיקה', t:'לוגיקה חישובית: חידות + בעיות', d:'25 דק׳'},
+      { b:'b-teal', l:'מילוליות', t:'בעיות כלכליות — גירסה 1 + 2', d:'25 דק׳'},
+      { b:'b-teal', l:'מילוליות', t:'בעיות כלליות — גירסה 1 + 2', d:'25 דק׳'},
+    ]},
+    { date: 'שני 9/6', tag: 'יום כבד', time: '45 דק׳', sim: false, tasks: [
+      { b:'b-coral', l:'זירופים', t:'גירסה 1 + 2', d:'25 דק׳'},
+      { b:'b-pink', l:'נורמלית', t:'התפלגות נורמלית — גירסה 2', d:'20 דק׳'},
+    ]},
+    { date: 'שלישי 10/6', tag: 'סימולציה 1', time: 'כ-1.5 שעות', sim: true, tasks: [
+      { b:'b-blue', l:'גאומטריה', t:'חלק ב׳: תרגול מעורב 2 + 3', d:'20 דק׳'},
+      { b:'b-green', l:'סימולציה', t:'בר אילן — סימולציה 1 (31 שאלות)', d:'1 שעה'},
+    ]},
+    { date: 'רביעי 11/6', tag: 'סימולציה 2', time: '1 שעה', sim: true, tasks: [
+      { b:'b-green', l:'סימולציה', t:'בר אילן — סימולציה 2 (31 שאלות)', d:'1 שעה'},
+    ]},
+    { date: 'חמישי 12/6', tag: 'סימולציה 3', time: '1.5 שעות', sim: true, tasks: [
+      { b:'b-green', l:'סימולציה', t:'בר אילן — סימולציה 3 (31 שאלות)', d:'1 שעה'},
+      { b:'b-gray', l:'חזרה', t:'חזרה על שאלות שטעה', d:'30 דק׳'},
+    ]},
+    { date: 'שישי 13/6', tag: 'סימולציה 4 + מנוחה', time: '', sim: true, tasks: [
+      { b:'b-green', l:'סימולציה', t:'בר אילן — סימולציה 4 — בבוקר, בשקט', d:'1 שעה'},
+      { b:'b-gray', l:'מנוחה', t:'צהריים ואחה"צ — מנוחה מוחלטת. לא לגעת בחומר!', d:''},
+    ]},
+  ]},
+];
+
+const KEY = 'kefir-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function tid(w,d,t) { return w+'-'+d+'-'+t; }
+
+function updateStats() {
+  let total=0, done=0;
+  DATA.forEach((w,wi) => w.days.forEach((d,di) => d.tasks.forEach((_,ti) => {
+    total++; if(state[tid(wi,di,ti)]) done++;
+  })));
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('main-bar').style.width = pct+'%';
+  document.getElementById('progress-text').textContent = done+' מתוך '+total+' משימות הושלמו';
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total-done;
+  document.getElementById('s-pct').textContent = pct+'%';
+  const diff = Math.max(0, Math.ceil((new Date('2026-06-14') - new Date()) / 86400000));
+  document.getElementById('days-left').textContent = diff;
+}
+
+function render() {
+  const c = document.getElementById('schedule');
+  c.innerHTML = '';
+  DATA.forEach((week, wi) => {
+    const wt = document.createElement('div');
+    wt.className = 'week-title';
+    wt.textContent = week.week;
+    c.appendChild(wt);
+    week.days.forEach((day, di) => {
+      const allDone = day.tasks.every((_,ti) => state[tid(wi,di,ti)]);
+      const card = document.createElement('div');
+      card.className = 'day-card'+(day.sim?' sim':'')+(allDone?' all-done':'');
+      const hdr = document.createElement('div');
+      hdr.className = 'day-header';
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      const nm = document.createElement('span');
+      nm.className = 'day-name'; nm.textContent = day.date;
+      left.appendChild(nm);
+      if(day.tag) {
+        const tg = document.createElement('span');
+        tg.className = day.sim ? 'tag-sim' : 'day-tag';
+        tg.textContent = day.tag;
+        left.appendChild(tg);
+      }
+      hdr.appendChild(left);
+      if(day.time) {
+        const tp = document.createElement('span');
+        tp.className = 'time-pill'; tp.textContent = day.time;
+        hdr.appendChild(tp);
+      }
+      card.appendChild(hdr);
+      day.tasks.forEach((task, ti) => {
+        const id = tid(wi,di,ti);
+        const done = !!state[id];
+        const row = document.createElement('div');
+        row.className = 'task';
+        row.onclick = () => { state[id]=!state[id]; save(); render(); };
+        const cb = document.createElement('div');
+        cb.className = 'cb'+(done?' checked':'');
+        const bd = document.createElement('span');
+        bd.className = 'badge '+task.b; bd.textContent = task.l;
+        const tx = document.createElement('span');
+        tx.className = 'task-text'+(done?' done':''); tx.textContent = task.t;
+        const tm = document.createElement('span');
+        tm.className = 'task-time'; tm.textContent = task.d;
+        row.append(cb,bd,tx,tm);
+        card.appendChild(row);
+      });
+      c.appendChild(card);
+    });
+  });
+  updateStats();
+}
+
+render();
+</script>
+</body>
+</html>
